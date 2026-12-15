@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MeghElectric by MeghLabs</title><style>body{font-family:system-ui;background:#eef2f8;color:#111;margin:0;padding:16px}.wrap{max-width:860px;margin:auto}.card{background:#fff;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 4px 18px rgba(10,30,80,.10)}.hero{background:linear-gradient(135deg,#0b2a6b,#123a8a);color:#fff}.brand{font-size:26px;font-weight:900}input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd6ea;border-radius:10px;box-sizing:border-box;font-size:16px}button{background:#0b2a6b;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}button.light{background:#e6ecfa;color:#0b2a6b}.item{border-top:1px solid #e3e9f5;padding:10px 0}.muted{color:#5a6b8a}.big{font-size:28px;font-weight:900}pre{white-space:pre-wrap;background:#f3f6fc;padding:12px;border-radius:10px}</style></head><body><div class="wrap">
+<div class="card hero"><div class="brand">☁ MeghElectric</div><p>Live load-shedding reports from people, area by area.</p><p>by MeghLabs</p></div>
+<div class="card"><h2>Report power now</h2><input id="area" placeholder="Area, e.g. Mirpur 10, Dhaka"><select id="state"><option value="off">⚫ Power OFF (load-shedding)</option><option value="on">🟢 Power ON</option></select><button onclick="report()">Send Report</button></div>
+<div class="card"><h2>Latest reports</h2><p class="big" id="stat"></p><input id="search" placeholder="Search area" oninput="render()"><div id="list"></div></div>
+<div class="card"><p class="muted">Demo version. Data stays in this browser on this device. Nothing is uploaded.</p></div>
+</div><script>
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function report(){const o={area:document.getElementById('area').value.trim(),state:document.getElementById('state').value,time:new Date().toISOString()};if(!o.area){alert('Write your area');return}let a=load('power',[]);a.unshift(o);save('power',a);render()}
+function render(){const q=document.getElementById('search').value.toLowerCase();const a=load('power',[]).filter(o=>o.area.toLowerCase().includes(q));
+const off=a.filter(o=>o.state==='off').length;document.getElementById('stat').textContent=a.length?off+' OFF · '+(a.length-off)+' ON':'No reports yet';
+document.getElementById('list').innerHTML=a.slice(0,50).map(o=>'<div class="item">'+(o.state==='off'?'⚫ OFF':'🟢 ON')+' — <b>'+esc(o.area)+'</b><br><span class="muted">'+esc(new Date(o.time).toLocaleString())+'</span></div>').join('')}render();
+</script></body></html>
